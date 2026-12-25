@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+staging/raw/*
+staging/inbox/*
+!staging/raw/.gitkeep
+!staging/inbox/.gitkeep
+.pytest_cache/

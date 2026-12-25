@@ -1,0 +1,7 @@
+# CryptoStream - Python dependencies
+
+# PostgreSQL database driver
+psycopg[binary]==3.3.11
+
+# Environment variable management
+python-dotenv==1.2.4

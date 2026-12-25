@@ -1,0 +1,55 @@
+from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+# Project directories
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load environment variables from .env file
+load_dotenv(BASE_DIR / ".env")
+
+STAGING_DIR = BASE_DIR / "staging"
+RAW_DIR = STAGING_DIR / "raw"
+INBOX_DIR = STAGING_DIR / "inbox"
+
+# Cryptocurrencies
+COINS = ["BTC", "ETH", "SOL", "BNB", "XRP"]
+
+# CoinPaprika identifiers
+COINPAPRIKA_IDS = {
+    "BTC": "btc-bitcoin",
+    "ETH": "eth-ethereum",
+    "SOL": "sol-solana",
+    "BNB": "bnb-binance-coin",
+    "XRP": "xrp-xrp"
+}
+
+# API configuration
+BINANCE_BASE_URL = "https://data-api.binance.vision"
+BYBIT_BASE_URL = "https://api.bybit.com"
+COINPAPRIKA_BASE_URL = "https://api.coinpaprika.com/v1"
+
+# Pipeline configuration
+REQUEST_TIMEOUT = 20
+INGESTION_INTERVAL = 120
+
+# Retry configuration
+MAX_RETRIES = 3
+RETRY_BASE_DELAY = 1
+MAX_RETRY_DELAY = 30
+
+# Data freshness configuration
+MAX_QUOTE_AGE = 180
+MAX_TIME_DIFFERENCE = 30
+MAX_FUTURE_SKEW = 5
+
+# Estimated currency conversion
+PKR_RATE = 278.50
+
+# PostgreSQL database configuration
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = int(os.getenv("DB_PORT", "5432"))
+DB_NAME = os.getenv("DB_NAME", "cryptostream")
+DB_USER = os.getenv("DB_USER", "cryptostream")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+DB_CONNECT_TIMEOUT = 10
