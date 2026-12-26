@@ -53,3 +53,14 @@ DB_NAME = os.getenv("DB_NAME", "cryptostream")
 DB_USER = os.getenv("DB_USER", "cryptostream")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 DB_CONNECT_TIMEOUT = 10
+# RabbitMQ configuration
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
+RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
+RABBITMQ_USER = os.getenv("RABBITMQ_USER", "cryptostream")
+RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "")
+RABBITMQ_VHOST = os.getenv("RABBITMQ_VHOST", "/")
+
+RABBITMQ_HEARTBEAT = 60
+RABBITMQ_SOCKET_TIMEOUT = 10
+RABBITMQ_STACK_TIMEOUT = 15
+RABBITMQ_BLOCKED_TIMEOUT = 30
