@@ -23,3 +23,26 @@ def health_check():
         "status": "healthy",
         "service": "api",
     }
+from fastapi import HTTPException
+from database.connection import database_transaction
+import psycopg
+
+
+@app.get("/health/db", tags=["Health"])
+def database_health():
+    try:
+        with database_transaction() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1;")
+                cursor.fetchone()
+
+        return {
+            "status": "healthy",
+            "service": "postgresql"
+        }
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )
