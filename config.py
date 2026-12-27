@@ -76,3 +76,24 @@ REDIS_CHANNEL = os.getenv(
 
 REDIS_CONNECT_TIMEOUT = 5
 REDIS_SOCKET_TIMEOUT = 5
+# Monitoring configuration
+WORKER_METRICS_ENABLED = os.getenv(
+    "WORKER_METRICS_ENABLED",
+    "false"
+).lower() == "true"
+
+WORKER_METRICS_PORT = int(
+    os.getenv("WORKER_METRICS_PORT", "9100")
+)
+
+PUSHGATEWAY_URL = os.getenv(
+    "PUSHGATEWAY_URL",
+    "http://localhost:9091"
+)
+
+SCHEDULER_METRICS_ENABLED = os.getenv(
+    "SCHEDULER_METRICS_ENABLED",
+    "false"
+).lower() == "true"
+
+PUSHGATEWAY_TIMEOUT = 5

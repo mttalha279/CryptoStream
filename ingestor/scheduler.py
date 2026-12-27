@@ -6,12 +6,20 @@ import time
 
 from threading import Event
 
-from config import RAW_DIR, INGESTION_INTERVAL
+from config import (
+    RAW_DIR,
+    INGESTION_INTERVAL,
+    SCHEDULER_METRICS_ENABLED
+)
 
 from ingestor.collector import collect_all, utc_now
 from ingestor.csv_collector import collect_inbox
 
 from messaging.publisher import publish_batch
+
+from monitoring.scheduler_metrics import (
+    publish_scheduler_metrics
+)
 
 
 STATE_FILENAME = ".scheduler_state.json"
@@ -400,6 +408,13 @@ def start_scheduler(
             print(
                 f"Cycle duration: {elapsed:.2f}s"
             )
+
+            if SCHEDULER_METRICS_ENABLED and not stop_event.is_set():
+
+                publish_scheduler_metrics(
+                    result,
+                    elapsed
+                )
 
             if once:
 

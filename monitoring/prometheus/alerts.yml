@@ -1,0 +1,59 @@
+
+groups:
+  - name: cryptostream_alerts
+
+    rules:
+
+      - alert: WorkerDown
+        expr: (sum(up{job="workers"}) or vector(0)) < 4
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CryptoStream worker unavailable"
+          description: "Fewer than four workers are responding to Prometheus."
+
+      - alert: QueueBacklog
+        expr: rabbitmq_detailed_queue_messages_ready{queue="cryptostream.processing",vhost="/"} > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RabbitMQ processing queue backlog"
+          description: "More than 10 batch messages are waiting for processing."
+
+      - alert: DeadLetterGrowing
+        expr: delta(rabbitmq_detailed_queue_messages_ready{queue="cryptostream.failed",vhost="/"}[10m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dead-letter queue growing"
+          description: "The number of failed batch messages has increased."
+
+      - alert: SchedulerStale
+        expr: (time() - cryptostream_scheduler_last_cycle_timestamp_seconds > 300) or absent(cryptostream_scheduler_last_cycle_timestamp_seconds)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CryptoStream scheduler not reporting"
+          description: "Scheduler metrics are missing or the last reported cycle is older than five minutes."
+
+      - alert: RabbitMQMetricsUnavailable
+        expr: (up{job="rabbitmq"} == 0) or absent(up{job="rabbitmq"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RabbitMQ metrics unavailable"
+          description: "Prometheus cannot retrieve RabbitMQ metrics."
+
+      - alert: PushgatewayUnavailable
+        expr: (up{job="pushgateway"} == 0) or absent(up{job="pushgateway"})
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pushgateway unavailable"
+          description: "Prometheus cannot retrieve Pushgateway metrics."
