@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="CryptoStream real-time cryptocurrency market intelligence dashboard">
+
+    <title>CryptoStream | Market Intelligence</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">CS</div>
+            <div>
+                <h1>CryptoStream</h1>
+                <p>Real-time Market Intelligence</p>
+            </div>
+        </div>
+
+        <div class="connection-status">
+            <span id="connection-dot" class="status-dot"></span>
+            <span id="connection-text">Connecting...</span>
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">MARKET OVERVIEW</p>
+                <h2>Cryptocurrency Dashboard</h2>
+                <p>Automated ingestion, processing and live market updates.</p>
+            </div>
+
+            <div class="controls">
+                <label for="source-select">Data source</label>
+
+                <select id="source-select">
+                    <option value="Binance">Binance</option>
+                    <option value="Bybit">Bybit</option>
+                    <option value="CoinPaprika">CoinPaprika</option>
+                    <option value="CSV">Historical CSV</option>
+                </select>
+
+                <button id="refresh-button" type="button">
+                    Refresh Data
+                </button>
+            </div>
+        </section>
+
+        <section id="error-banner" class="error-banner" hidden>
+        </section>
+
+        <section class="metrics-grid">
+
+            <article class="metric-card">
+                <p>Tracked Assets</p>
+                <h3 id="asset-count">--</h3>
+                <span>Supported cryptocurrencies</span>
+            </article>
+
+            <article class="metric-card">
+                <p>API Sources</p>
+                <h3>3</h3>
+                <span>Plus historical CSV ingestion</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Configured Workers</p>
+                <h3>4</h3>
+                <span>Parallel processing replicas</span>
+            </article>
+
+            <article class="metric-card">
+                <p>Latest Batch</p>
+                <h3 id="batch-metric">--</h3>
+                <span id="batch-description">Awaiting data</span>
+            </article>
+
+        </section>
+
+        <section class="section-heading">
+            <h2>Market Prices</h2>
+            <span id="last-updated">Awaiting refresh</span>
+        </section>
+
+        <section id="market-grid" class="market-grid">
+            <p class="empty-state">Loading market data...</p>
+        </section>
+
+        <section class="analysis-grid">
+
+            <article class="panel chart-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Price History</h2>
+                        <p>Recorded market observations</p>
+                    </div>
+
+                    <select id="chart-symbol"
+                            aria-label="Select cryptocurrency">
+                        <option value="BTC">Bitcoin</option>
+                        <option value="ETH">Ethereum</option>
+                        <option value="SOL">Solana</option>
+                        <option value="BNB">BNB</option>
+                        <option value="XRP">XRP</option>
+                    </select>
+                </div>
+
+                <div id="chart-summary" class="chart-summary">
+                    Loading history...
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="price-chart"
+                            aria-label="Historical cryptocurrency price chart"
+                            role="img">
+                        Historical cryptocurrency prices
+                    </canvas>
+                </div>
+
+                <p id="chart-caption" class="muted"></p>
+
+            </article>
+
+            <article class="panel stream-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Live Event Stream</h2>
+                        <p>Redis Pub/Sub via WebSocket</p>
+                    </div>
+
+                    <span id="event-count">0 events</span>
+                </div>
+
+                <div id="event-list"
+                     class="event-list"
+                     aria-live="polite">
+
+                    <p class="empty-state">
+                        Waiting for live batch notifications...
+                    </p>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Exchange Comparison</h2>
+                    <p>Binance and Bybit asking prices</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Binance</th>
+                            <th>Bybit</th>
+                            <th>Lower Ask</th>
+                            <th>Difference</th>
+                            <th>Difference %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="comparison-body">
+                        <tr>
+                            <td colspan="7">Loading comparisons...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="muted">
+                Price differences exclude trading fees and execution costs.
+                They do not represent guaranteed arbitrage profits.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Recent Processing Batches</h2>
+                    <p>Persistent PostgreSQL processing records</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Batch ID</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Valid</th>
+                            <th>Rejected</th>
+                            <th>Attempts</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="batch-body">
+                        <tr>
+                            <td colspan="8">Loading batches...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>System Health</h2>
+                    <p>Backend service availability</p>
+                </div>
+            </div>
+
+            <div class="health-grid">
+
+                <div class="health-item">
+                    <span>FastAPI</span>
+                    <strong id="api-health">Checking...</strong>
+                </div>
+
+                <div class="health-item">
+                    <span>PostgreSQL</span>
+                    <strong id="db-health">Checking...</strong>
+                </div>
+
+                <div class="health-item">
+                    <span>Redis Streaming</span>
+                    <strong id="redis-health">Checking...</strong>
+                </div>
+
+                <div class="health-item">
+                    <span>WebSocket Clients</span>
+                    <strong id="client-count">--</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CryptoStream &mdash; Distributed Cryptocurrency Data Pipeline</p>
+
+        <p>Developed by Muhammad Talha Tahir &amp; Noor Fatima Bokhari</p>
+
+        <p>
+            PKR values are estimates using the configured conversion rate.
+            Market data is provided for educational purposes.
+        </p>
+    </footer>
+
+</body>
+</html>

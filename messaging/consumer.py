@@ -21,7 +21,7 @@ from worker.processor import (
     load_raw_batch,
     process_batch
 )
-
+from streaming.publisher import publish_batch_event
 
 def validate_message(body):
 
@@ -194,8 +194,44 @@ def handle_message(channel, method, properties, body):
         flush=True
     )
 
-    return True
+    # Redis notifications are best-effort.
+    # A Redis failure must not invalidate database processing.
 
+    repository_result = result.get("repository_result") or {}
+
+    if repository_result.get("status") == "SUCCESS":
+
+        try:
+
+            publish_batch_event(
+                batch_id=message["batch_id"],
+                valid_records=result["valid_records"],
+                rejected_records=result["rejected_records"],
+                inserted_records=repository_result["inserted_prices"]
+            )
+
+        except Exception as error:
+
+            print(
+                f"[REDIS WARNING] "
+                f"{type(error).__name__}: {error}",
+                flush=True
+            )
+
+            print(
+                "[REDIS WARNING] Database processing "
+                "remains successful",
+                flush=True
+            )
+
+    elif repository_result.get("status") == "ALREADY_PROCESSED":
+
+        print(
+            "[REDIS SKIPPED] Batch already processed",
+            flush=True
+        )
+
+    return True
 
 def run_consumer(once=False):
 
