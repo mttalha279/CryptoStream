@@ -64,3 +64,15 @@ RABBITMQ_HEARTBEAT = 60
 RABBITMQ_SOCKET_TIMEOUT = 10
 RABBITMQ_STACK_TIMEOUT = 15
 RABBITMQ_BLOCKED_TIMEOUT = 30
+# Redis configuration
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+REDIS_DB = int(os.getenv("REDIS_DB", "0"))
+
+REDIS_CHANNEL = os.getenv(
+    "REDIS_CHANNEL",
+    "crypto.updates"
+)
+
+REDIS_CONNECT_TIMEOUT = 5
+REDIS_SOCKET_TIMEOUT = 5

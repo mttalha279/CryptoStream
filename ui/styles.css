@@ -1,0 +1,734 @@
+
+/* ==================================================
+   CryptoStream - Market Intelligence Dashboard
+   ================================================== */
+
+:root {
+    color-scheme: dark;
+    --background: #080e19;
+    --surface: #101827;
+    --surface-hover: #162235;
+    --border: #233047;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #2dd4bf;
+    --green: #4ade80;
+    --red: #fb7185;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --radius: 14px;
+}
+
+/* Global styles */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+button, select {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+/* Top navigation */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 4%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0d9488, #2563eb);
+    color: white;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.brand h1 {
+    font-size: 24px;
+    letter-spacing: -0.7px;
+}
+
+.brand p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Connection status */
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 14px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--yellow);
+}
+
+.status-dot.connected {
+    background: var(--green);
+    box-shadow: 0 0 10px #4ade8066;
+}
+
+.status-dot.disconnected {
+    background: var(--red);
+}
+
+.status-dot.connecting {
+    background: var(--yellow);
+}
+
+/* Main dashboard */
+
+.dashboard {
+    max-width: 1600px;
+    margin: auto;
+    padding: 32px 4%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.page-heading h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    letter-spacing: -1px;
+}
+
+.page-heading p:not(.eyebrow) {
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* Controls */
+
+.controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.controls label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+select, button {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+
+button {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: white;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #0f766e;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Metric cards */
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.metric-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.metric-card p {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.metric-card h3 {
+    font-size: 30px;
+    color: var(--accent);
+    margin: 7px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.metric-card span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Section headings */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.section-heading h2,
+.panel-heading h2 {
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.section-heading span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Cryptocurrency cards */
+
+.market-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.coin-card {
+    min-width: 0;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.coin-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.coin-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.coin-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 800;
+    background: #233047;
+    color: white;
+}
+
+.coin-icon.btc {
+    background: #f59e0b;
+}
+
+.coin-icon.eth {
+    background: #6366f1;
+}
+
+.coin-icon.sol {
+    background: #7c3aed;
+}
+
+.coin-icon.bnb {
+    background: #eab308;
+    color: #111827;
+}
+
+.coin-icon.xrp {
+    background: #334155;
+}
+
+.coin-name {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.coin-symbol {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.coin-price {
+    font-size: clamp(18px, 1.7vw, 26px);
+    font-weight: 750;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.coin-currency {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.coin-pkr {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.coin-change {
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 14px;
+}
+
+.coin-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.coin-timestamp {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+/* Status colors */
+
+.positive, .healthy {
+    color: var(--green);
+}
+
+.negative, .unhealthy {
+    color: var(--red);
+}
+
+.neutral {
+    color: var(--muted);
+}
+
+.warning {
+    color: var(--yellow);
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge.normal,
+.badge.success,
+.badge.done,
+.badge.fresh {
+    color: var(--green);
+    background: #4ade8014;
+}
+
+.badge.moderate,
+.badge.stale,
+.badge.stale_data,
+.badge.pending,
+.badge.processing {
+    color: var(--yellow);
+    background: #fbbf2414;
+}
+
+.badge.spike_alert,
+.badge.failed,
+.badge.unavailable,
+.badge.insufficient_data {
+    color: var(--red);
+    background: #fb718514;
+}
+
+.badge.historical,
+.badge.tie {
+    color: var(--blue);
+    background: #60a5fa14;
+}
+
+/* Analysis layout */
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.panel {
+    min-width: 0;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.panel-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.panel-heading > span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Historical chart */
+
+.chart-summary {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 650;
+    margin-bottom: 14px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 270px;
+}
+
+#price-chart {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Live event stream */
+
+.event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 350px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.event-item {
+    padding: 13px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+}
+
+.event-title {
+    color: var(--accent);
+    font-weight: 650;
+    font-size: 12px;
+}
+
+.event-time {
+    color: var(--muted);
+    font-size: 10px;
+    margin: 4px 0;
+}
+
+.event-id {
+    color: var(--muted);
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.event-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* Data tables */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+thead {
+    background: var(--background);
+}
+
+th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 650;
+}
+
+th, td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: var(--surface-hover);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.batch-id {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* System health */
+
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.health-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.health-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.health-item strong {
+    font-size: 16px;
+}
+
+/* Error and empty states */
+
+.error-banner {
+    padding: 14px 18px;
+    border: 1px solid #fb718555;
+    background: #fb718514;
+    color: var(--red);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 30px 15px;
+    grid-column: 1 / -1;
+}
+
+/* Footer */
+
+footer {
+    padding: 24px 4%;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+/* Scrollbars */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+/* Responsive design */
+
+@media (max-width: 1200px) {
+    .market-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .metrics-grid,
+    .health-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .market-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .topbar {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .dashboard {
+        padding: 20px 14px;
+        gap: 18px;
+    }
+
+    .market-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-card,
+    .panel {
+        padding: 15px;
+    }
+
+    .controls {
+        width: 100%;
+    }
+
+    .controls select,
+    .controls button {
+        flex: 1;
+    }
+
+    .chart-container {
+        height: 220px;
+    }
+
+    .brand h1 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

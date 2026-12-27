@@ -84,6 +84,8 @@ def process_batch(file_path, dry_run=False):
         for record in rejected_records:
             print(record)
 
+    repository_result = None
+
     if dry_run:
 
         print("\n[DRY RUN] Database storage skipped")
@@ -91,14 +93,14 @@ def process_batch(file_path, dry_run=False):
 
     else:
 
-        result = store_processed_batch(
+        repository_result = store_processed_batch(
             batch,
             file_path,
             valid_records,
             rejected_records
         )
 
-        print(f"\nRepository result: {result}")
+        print(f"\nRepository result: {repository_result}")
 
     print("=" * 65)
 
@@ -106,7 +108,8 @@ def process_batch(file_path, dry_run=False):
         "batch_id": batch["batch_id"],
         "valid_records": len(valid_records),
         "rejected_records": len(rejected_records),
-        "dry_run": dry_run
+        "dry_run": dry_run,
+        "repository_result": repository_result
     }
 
 

@@ -1,0 +1,1 @@
+"""Real-time event streaming components for CryptoStream."""

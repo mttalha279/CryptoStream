@@ -19,6 +19,7 @@ COPY ingestor/ ./ingestor/
 COPY worker/ ./worker/
 COPY database/ ./database/
 COPY messaging/ ./messaging/
+COPY streaming/ ./streaming/
 COPY api/ ./api/
 
 # Create runtime directories
