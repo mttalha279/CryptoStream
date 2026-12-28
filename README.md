@@ -3,6 +3,26 @@
 
 ### Distributed Cryptocurrency Market Data Processing, Comparison and Real-Time Monitoring
 
+## Public Dashboard Preview
+
+**[Open CryptoStream Dashboard](https://cryptostream-dashboard.netlify.app)**
+
+Explore the interactive CryptoStream dashboard directly in your browser.
+
+The public Netlify preview includes:
+
+- Five supported cryptocurrency assets.
+- Recorded market prices from CryptoStream.
+- 4,738 historical observations.
+- Interactive cryptocurrency and data-source selection.
+- Historical price charts.
+- Exchange comparisons.
+- Recent processing batch records.
+
+The preview uses recorded application data and does not require a local Docker installation.
+
+The complete live ingestion, RabbitMQ processing, PostgreSQL storage, Redis WebSocket streaming and operational monitoring system remains available through the local Docker deployment described in this README.
+
 CryptoStream is a distributed Python-based cryptocurrency market data platform that collects, validates, processes, stores and visualizes market information from multiple data providers.
 
 The system combines automated data ingestion, message-driven processing, parallel workers, persistent storage, real-time communication and operational monitoring within a containerized architecture.
