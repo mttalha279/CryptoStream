@@ -205,10 +205,21 @@ def transform_batch(batch):
                 batch["batch_id"]
             )
 
-            key = (
-                normalized["source"],
-                normalized["symbol"]
-            )
+            # Historical CSV rows may represent multiple observations
+            # of the same asset. Match the database's CSV uniqueness key.
+            if normalized["source"] == "CSV":
+                key = (
+                    normalized["source"],
+                    normalized["symbol"],
+                    normalized["currency"],
+                    normalized["source_timestamp"]
+                )
+            else:
+                # One observation per API source and symbol per batch.
+                key = (
+                    normalized["source"],
+                    normalized["symbol"]
+                )
 
             if key in seen:
                 raise ValueError("Duplicate record")

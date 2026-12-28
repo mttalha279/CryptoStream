@@ -8,6 +8,11 @@ from fastapi import (
     WebSocketDisconnect,
 )
 
+from starlette.websockets import WebSocketState
+
+from anyio import CancelScope
+
+
 router = APIRouter()
 
 
@@ -38,11 +43,11 @@ async def live_websocket(websocket: WebSocket):
 
     manager = websocket.app.state.websocket_manager
 
-    queue = await manager.connect(websocket)
-
     tasks = []
 
     try:
+
+        queue = await manager.connect(websocket)
 
         await asyncio.wait_for(
             websocket.send_json({
@@ -82,31 +87,46 @@ async def live_websocket(websocket: WebSocket):
 
     finally:
 
+        # Remove the client before any asynchronous
+        # cleanup operation can be interrupted.
+        manager.disconnect(websocket)
+
         for task in tasks:
 
             task.cancel()
 
-        if tasks:
+        # Protect cleanup from an enclosing
+        # AnyIO cancellation scope.
+        with CancelScope(shield=True):
 
-            await asyncio.gather(
-                *tasks,
-                return_exceptions=True,
-            )
+            if tasks:
 
-        manager.disconnect(websocket)
+                await asyncio.gather(
+                    *tasks,
+                    return_exceptions=True,
+                )
 
-        try:
+            # Avoid sending a close message to a
+            # client that has already disconnected.
+            if (
+                websocket.client_state
+                == WebSocketState.CONNECTED
+                and websocket.application_state
+                == WebSocketState.CONNECTED
+            ):
 
-            await asyncio.wait_for(
-                websocket.close(),
-                timeout=2,
-            )
+                try:
 
-        except (
-            RuntimeError,
-            WebSocketDisconnect,
-            TimeoutError,
-            OSError,
-        ):
+                    await asyncio.wait_for(
+                        websocket.close(),
+                        timeout=2,
+                    )
 
-            pass
+                except (
+                    RuntimeError,
+                    WebSocketDisconnect,
+                    TimeoutError,
+                    OSError,
+                ):
+
+                    pass

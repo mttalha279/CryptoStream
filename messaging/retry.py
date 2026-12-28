@@ -8,6 +8,11 @@ from config import (
     MAX_RETRY_DELAY
 )
 
+from monitoring.worker_metrics import (
+    RETRIES_TOTAL,
+    safe_metric_update
+)
+
 
 def is_retryable_error(error):
 
@@ -69,6 +74,10 @@ def execute_with_retry(operation):
 
             delay = calculate_retry_delay(
                 retry_number
+            )
+
+            safe_metric_update(
+                RETRIES_TOTAL.inc
             )
 
             print(

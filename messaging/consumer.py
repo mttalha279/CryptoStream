@@ -1,13 +1,18 @@
 import json
 import socket
 import argparse
+import time
 
 from pathlib import Path
 from threading import Event
 from uuid import UUID
 from datetime import datetime
 
-from config import RAW_DIR
+from config import (
+    RAW_DIR,
+    WORKER_METRICS_ENABLED,
+    WORKER_METRICS_PORT
+)
 
 from messaging.connection import rabbitmq_connection
 from messaging.retry import execute_with_retry
@@ -21,7 +26,19 @@ from worker.processor import (
     load_raw_batch,
     process_batch
 )
+
 from streaming.publisher import publish_batch_event
+
+from monitoring.worker_metrics import (
+    BATCHES_TOTAL,
+    RECORDS_TOTAL,
+    PROCESSING_DURATION,
+    ACTIVE_BATCHES,
+    STREAMING_FAILURES_TOTAL,
+    start_worker_metrics,
+    safe_metric_update
+)
+
 
 def validate_message(body):
 
@@ -125,7 +142,7 @@ def resolve_batch_file(message):
     return file_path
 
 
-def handle_message(channel, method, properties, body):
+def _handle_message(channel, method, properties, body):
 
     delivery_tag = method.delivery_tag
 
@@ -173,6 +190,13 @@ def handle_message(channel, method, properties, body):
             flush=True
         )
 
+        # Record failed batch.
+        safe_metric_update(
+            lambda: BATCHES_TOTAL.labels(
+                status="failed"
+            ).inc()
+        )
+
         return False
 
     channel.basic_ack(
@@ -201,6 +225,34 @@ def handle_message(channel, method, properties, body):
 
     if repository_result.get("status") == "SUCCESS":
 
+        # Record successful batch.
+        safe_metric_update(
+            lambda: BATCHES_TOTAL.labels(
+                status="success"
+            ).inc()
+        )
+
+        # Record valid records.
+        safe_metric_update(
+            lambda: RECORDS_TOTAL.labels(
+                status="valid"
+            ).inc(result["valid_records"])
+        )
+
+        # Record rejected records.
+        safe_metric_update(
+            lambda: RECORDS_TOTAL.labels(
+                status="rejected"
+            ).inc(result["rejected_records"])
+        )
+
+        # Record newly inserted database records.
+        safe_metric_update(
+            lambda: RECORDS_TOTAL.labels(
+                status="inserted"
+            ).inc(repository_result["inserted_prices"])
+        )
+
         try:
 
             publish_batch_event(
@@ -211,6 +263,11 @@ def handle_message(channel, method, properties, body):
             )
 
         except Exception as error:
+
+            # Record Redis publication failure.
+            safe_metric_update(
+                STREAMING_FAILURES_TOTAL.inc
+            )
 
             print(
                 f"[REDIS WARNING] "
@@ -226,12 +283,53 @@ def handle_message(channel, method, properties, body):
 
     elif repository_result.get("status") == "ALREADY_PROCESSED":
 
+        # Record duplicate batch without counting records again.
+        safe_metric_update(
+            lambda: BATCHES_TOTAL.labels(
+                status="duplicate"
+            ).inc()
+        )
+
         print(
             "[REDIS SKIPPED] Batch already processed",
             flush=True
         )
 
     return True
+
+
+def handle_message(channel, method, properties, body):
+    """Measure the complete batch handling operation."""
+
+    started = time.monotonic()
+
+    # Increase the number of active batches.
+    safe_metric_update(
+        ACTIVE_BATCHES.inc
+    )
+
+    try:
+
+        return _handle_message(
+            channel,
+            method,
+            properties,
+            body
+        )
+
+    finally:
+
+        # Decrease active batches after processing.
+        safe_metric_update(
+            ACTIVE_BATCHES.dec
+        )
+
+        # Record complete message handling duration.
+        safe_metric_update(
+            PROCESSING_DURATION.observe,
+            time.monotonic() - started
+        )
+
 
 def run_consumer(once=False):
 
@@ -345,9 +443,43 @@ def main():
 
     args = parser.parse_args()
 
-    success = run_consumer(
-        once=args.once
-    )
+    metrics_server = None
+
+    # Start Prometheus HTTP endpoint when enabled.
+    if WORKER_METRICS_ENABLED:
+
+        try:
+
+            metrics_server, _ = start_worker_metrics(
+                port=WORKER_METRICS_PORT
+            )
+
+        except Exception as error:
+
+            print(
+                f"[METRICS WARNING] "
+                f"Unable to start metrics server: {error}",
+                flush=True
+            )
+
+    try:
+
+        success = run_consumer(
+            once=args.once
+        )
+
+    finally:
+
+        # Close metrics HTTP server during worker shutdown.
+        if metrics_server is not None:
+
+            safe_metric_update(
+                metrics_server.shutdown
+            )
+
+            safe_metric_update(
+                metrics_server.server_close
+            )
 
     if args.once and success is not True:
 

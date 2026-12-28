@@ -1,0 +1,302 @@
+
+{
+  "id": null,
+  "uid": "cryptostream-overview",
+  "title": "CryptoStream - Operational Monitoring",
+  "description": "Distributed processing, RabbitMQ, scheduler and streaming observability.",
+  "tags": ["cryptostream", "monitoring", "distributed-systems"],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "15s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active Workers",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(up{job=\"workers\"}) or vector(0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "green", "value": 4}
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Pending Queue Messages",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_detailed_queue_messages_ready{queue=\"cryptostream.processing\",vhost=\"/\"}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 11}
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Failed Queue Messages",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_detailed_queue_messages_ready{queue=\"cryptostream.failed\",vhost=\"/\"}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"decimals": 0},
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Seconds Since Last Scheduler Cycle",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - cryptostream_scheduler_last_cycle_timestamp_seconds",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 180},
+              {"color": "red", "value": 300}
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Batch Processing Outcomes - Last 5 Minutes",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (increase(cryptostream_worker_batches_total[5m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Records Processed - Last 5 Minutes",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (increase(cryptostream_worker_records_total[5m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Worker Processing Duration - P95",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 13},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(cryptostream_worker_processing_duration_seconds_bucket[5m])))",
+          "legendFormat": "P95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "s"},
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Currently Processing Batches",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 13},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(cryptostream_worker_active_batches)",
+          "legendFormat": "Active batches"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Worker Retries and Streaming Failures",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 21},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(cryptostream_worker_retries_total[5m]))",
+          "legendFormat": "Retries"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(cryptostream_worker_streaming_failures_total[5m]))",
+          "legendFormat": "Redis publication failures"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "RabbitMQ Queue Activity",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_detailed_queue_messages_ready{queue=\"cryptostream.processing\",vhost=\"/\"}",
+          "legendFormat": "Ready"
+        },
+        {
+          "refId": "B",
+          "expr": "rabbitmq_detailed_queue_messages_unacked{queue=\"cryptostream.processing\",vhost=\"/\"}",
+          "legendFormat": "Unacknowledged"
+        },
+        {
+          "refId": "C",
+          "expr": "rabbitmq_detailed_queue_consumers{queue=\"cryptostream.processing\",vhost=\"/\"}",
+          "legendFormat": "Consumers"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Scheduler Collection and Publication",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "cryptostream_scheduler_api_batches",
+          "legendFormat": "API batches"
+        },
+        {
+          "refId": "B",
+          "expr": "cryptostream_scheduler_csv_batches",
+          "legendFormat": "CSV batches"
+        },
+        {
+          "refId": "C",
+          "expr": "cryptostream_scheduler_published_batches",
+          "legendFormat": "Published batches"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Scheduler Pending Batches and Errors",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 29},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "cryptostream_scheduler_pending_batches",
+          "legendFormat": "Pending batches"
+        },
+        {
+          "refId": "B",
+          "expr": "cryptostream_scheduler_cycle_errors",
+          "legendFormat": "Cycle errors"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Scheduler Cycle Duration",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 37},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "cryptostream_scheduler_cycle_duration_seconds",
+          "legendFormat": "Cycle duration"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "s"},
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "Monitoring Target Availability",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 37},
+      "datasource": {"type": "prometheus", "uid": "cryptostream-prometheus"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up",
+          "legendFormat": "{{job}} - {{instance}}"
+        }
+      ]
+    }
+  ]
+}

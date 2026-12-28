@@ -89,6 +89,9 @@ services:
       REDIS_DB: "0"
       REDIS_CHANNEL: crypto.updates
 
+      WORKER_METRICS_ENABLED: "true"
+      WORKER_METRICS_PORT: "9100"
+
     volumes:
       - ./staging/raw:/app/staging/raw:ro
 
@@ -118,6 +121,9 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER:-cryptostream}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
       RABBITMQ_VHOST: "/"
+
+      SCHEDULER_METRICS_ENABLED: "true"
+      PUSHGATEWAY_URL: http://pushgateway:9091
 
     volumes:
       - ./staging/raw:/app/staging/raw
@@ -203,6 +209,53 @@ services:
       retries: 5
       start_period: 10s
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: cryptostream-prometheus
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:9090:9090"
+
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+
+  pushgateway:
+    image: prom/pushgateway:latest
+    container_name: cryptostream-pushgateway
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:9091:9091"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: cryptostream-grafana
+
+    restart: unless-stopped
+
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
   rabbitmq_data:
+  prometheus_data:
+  grafana_data:

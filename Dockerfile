@@ -20,6 +20,7 @@ COPY worker/ ./worker/
 COPY database/ ./database/
 COPY messaging/ ./messaging/
 COPY streaming/ ./streaming/
+COPY monitoring/ ./monitoring/
 COPY api/ ./api/
 
 # Create runtime directories
