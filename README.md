@@ -244,7 +244,7 @@ git fetch origin
 git switch feature/monitoring-observability
 ```
 
-After the monitoring feature is merged, the main branch can be used directly.
+For the final submitted version, use the main branch after the integration pull request has been merged.
 
 ### 2. Configure Environment Variables
 
@@ -324,6 +324,14 @@ This deployment contains 12 containers.
 The Grafana password must still be configured because the Compose file references it.
 
 No Grafana container or image download is required for the explicitly selected services.
+
+### Enable RabbitMQ Prometheus Metrics
+
+After RabbitMQ starts, ensure its Prometheus plugin is enabled:
+
+`docker compose exec rabbitmq rabbitmq-plugins enable rabbitmq_prometheus`
+
+This step applies to both deployment options. Allow Prometheus time to discover and scrape its targets.
 
 ## Service Access
 
@@ -480,6 +488,19 @@ The collector uses SHA-256 content hashing and deterministic batch identifiers t
 
 See `ingestor/csv_collector.py` for the implementation.
 
+A reproducible demonstration dataset is available at [`docs/examples/synthetic-market-history.csv`](docs/examples/synthetic-market-history.csv).
+
+It contains six synthetic observations designed to demonstrate:
+
+- Historical observations with different timestamps.
+- Different quote currencies for the same cryptocurrency.
+- Exact duplicate observation rejection.
+- Invalid negative price rejection.
+
+Expected transformation results are four valid and two rejected records.
+
+These values are synthetic, not actual market observations. Use an isolated verification database when testing this example to avoid contaminating normal market data.
+
 The scheduler processes eligible CSV files and tracks previously imported batches to avoid unnecessary repeated imports.
 
 Raw batch output is stored inside:
@@ -570,7 +591,7 @@ The following results were demonstrated during development:
 
 | Verification | Result |
 |---|---|
-| Automated test suite | 143 tests passed |
+| Automated test suite | 149/149 tests passed |
 | Standard Dockerfile build | Passed |
 | Non-Grafana deployment | 12 containers verified |
 | Parallel processing workers | 4 of 4 verified |
@@ -585,13 +606,50 @@ The following results were demonstrated during development:
 | Pushgateway failure and recovery | Passed |
 | Processing during monitoring outage | Passed |
 | Grafana dashboard JSON syntax | Validated |
-| Live Grafana rendering and queries | Pending runtime verification |
+| Live Grafana rendering and queries | Verified by Noor; see [Grafana verification report](docs/grafana-verification.md) |
+| Complete deployment including Grafana | 13 containers verified by Noor |
+| Final non-Grafana integration | 10/10 verification stages passed |
+| Historical CSV database integration | 6 inputs, 4 valid, 2 rejected |
+| Historical CSV regression tests | 6/6 passed |
+| Duplicate CSV file prevention | Passed |
+| Database batch replay | No additional records inserted |
+| Live API batch processing | 15/15 records valid and stored |
+| WebSocket notification through Nginx | Passed using an actual live batch |
+| Prometheus alert evaluation | 6/6 inactive and healthy |
+| Scheduler metric freshness | Passed |
+| Updated application images | All 6 Python containers verified |
 
-Monitoring implementation verification checkpoint:
+Final integration verification checkpoint (December 28, 2026):
 
 ```text
-9be2b48e2f3b46d3c8043647da1c0c820ff9f541
+d26900afbeb6eab1db9871d275119b1162123a40
 ```
+
+The final automated test suite completed successfully with 149 tests.
+
+The final Docker integration test used 12 containers without Grafana. Grafana was independently verified by Noor Fatima Bokhari on her deployment.
+
+The synthetic CSV was processed using an isolated temporary PostgreSQL database. Replaying the same batch preserved one batch, four valid price records and two rejected records. The temporary database was removed after verification.
+
+The CSV test exercised collection, transformation, database persistence and idempotency. The separate live API test exercised the normal RabbitMQ-driven pipeline and Redis WebSocket notification path.
+
+### Resource Measurements
+
+Observed during final non-Grafana integration verification:
+
+| Measurement | Observed value |
+|---|---:|
+| Running containers | 12 |
+| Combined container memory usage | Approximately 584.28 MiB |
+| Four worker containers combined | Approximately 170.97 MiB |
+| Docker images | 1.806 GB |
+| Container writable storage | 180.2 KB |
+| Local volumes | 75.68 MB |
+| Build cache | 307.5 MB |
+
+These measurements represent a point-in-time deployment snapshot. They exclude Docker Desktop, WSL, Windows, Grafana and other host-process memory overhead. They are not peak-load benchmarks.
+
+See [Grafana verification report](docs/grafana-verification.md) for Noor's separately collected deployment evidence.
 
 ### Fault Tolerance Demonstration
 
@@ -671,7 +729,9 @@ Do not use `docker compose down -v` unless you intentionally want to delete pers
 - Pushgateway reports scheduler snapshots rather than a durable event history.
 - Resource-constrained machines may experience memory pressure.
 - Docker images using moving tags may change over time.
-- Refer to the Testing and Verification section for the latest documented Grafana runtime verification status.
+- A controlled one-worker versus four-worker performance benchmark has not been established.
+- The worker availability and recovery demonstration does not establish forced mid-batch termination and message redelivery under every failure scenario.
+- Grafana runtime verification was performed independently by Noor and is documented in her verification report.
 
 ## Future Enhancements
 
@@ -688,9 +748,9 @@ Do not use `docker compose down -v` unless you intentionally want to delete pers
 | Name | Role |
 |---|---|
 | Muhammad Talha Tahir | Core development, distributed processing, API, deployment, monitoring implementation and verification |
-| Noor Fatima Bokhari | Independent development setup, Grafana deployment and runtime verification |
+| Noor Fatima Bokhari | Independent development setup, Grafana deployment and panel verification, Prometheus target validation, scheduler troubleshooting, resource measurements and technical verification report |
 
-Contribution descriptions reflect responsibilities at the current development checkpoint and should be finalized according to completed work.
+Contribution descriptions reflect the completed development and verification responsibilities of both team members.
 
 ## Conclusion
 
